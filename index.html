@@ -289,7 +289,7 @@ img.onload=()=>box.replaceChildren(img);img.src=`foto${i+1}.jpg`});
 <div id="film"><canvas></canvas><div id="cap" aria-live="polite"></div><button id="close">✕ Tutup</button><button id="again">↻ Putar lagi</button></div>
 <script>
 (()=>{const film=document.getElementById('film'),cv=film.querySelector('canvas'),g=cv.getContext('2d'),cap=document.getElementById('cap'),again=document.getElementById('again'),au=document.getElementById('song');
-let clock=null,prevNow=0,shown=null,swap,W,H,raf,t0,sp=[],last=0,prev=0;
+let clock=null,prevNow=0,W,H,raf,t0,sp=[],last=0,prev=0;
 const R=Math.random,pics=[1,2,3,4,5].map(i=>{const m=new Image();m.src=`foto${i}.jpg`;return m});
 const lines=[[0,'Ayy, jalan bentar sama aku, yuk.'],[.07,'Semuanya mulai sekitar bulan Mei.'],[.14,'Pelan-pelan, kita jadi deket.'],
 [.21,'Terus ada telpon-telponan itu.'],[.28,'Jauh pun, suara kamu bikin terasa deket.'],
@@ -298,7 +298,15 @@ const lines=[[0,'Ayy, jalan bentar sama aku, yuk.'],[.07,'Semuanya mulai sekitar
 [.70,'Banyak momen yang aku simpen.'],[.78,'Dan aku masih mau nambah lagi.'],
 [.87,'Selamat tahun baru, ayy ♡'],[.94,'Di 2027, jalan bareng aku terus ya.']];
 function size(){const d=Math.min(devicePixelRatio||1,1.5);W=film.clientWidth;H=film.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
-addEventListener('resize',()=>{if(film.classList.contains('on'))size()});
+addEventListener('resize',()=>{if(film.classList.contains('on')){size();prepare()}});
+let txt=[],cur=-1,old=-1,since=0;
+function prepare(){const d=Math.min(devicePixelRatio||1,1.5);txt=lines.map(([,line])=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=W*d;c.height=130*d;x.scale(d,d);
+x.font='italic 500 27px "Cormorant Garamond",serif';x.textAlign='center';x.fillStyle='#e8eefc';x.shadowColor='#000';x.shadowBlur=10;x.shadowOffsetY=2;
+const rows=[''];for(const w of line.split(' ')){const i=rows.length-1,t=rows[i]?rows[i]+' '+w:w;if(x.measureText(t).width>W-48&&rows[i])rows.push(w);else rows[i]=t}
+rows.forEach((r,i)=>x.fillText(r,W/2,34+i*37));g.globalAlpha=.01;g.drawImage(c,0,0,1,1);g.globalAlpha=1;return c})}
+function words(u,now){let i=0;lines.forEach(([a],n)=>{if(u>=a)i=n});if(i!==cur){old=cur;cur=i;since=now;cap.textContent=''}
+const a=Math.min((now-since)/1200,1),show=(n,o)=>{if(n<0||o<=0)return;g.globalAlpha=o;g.drawImage(txt[n],0,H*.11,W,130);g.globalAlpha=1};
+show(old,1-a*2);show(cur,a*2-1)}
 function disc(a,b,r,c){g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
 function seg(a,b,c,d,w,col){g.strokeStyle=col||'#05081a';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
 function heart(a,b,z,c){g.save();g.translate(a,b);g.scale(z,z);g.fillStyle=c||'#ff6f91';g.beginPath();g.moveTo(0,10);g.bezierCurveTo(-22,-6,-10,-22,0,-9);g.bezierCurveTo(10,-22,22,-6,0,10);g.fill();g.restore()}
@@ -343,11 +351,10 @@ const m=(now-t0)/1000;if(u<.21)walk(m,y,z);else if(u<.36)call(m,y,z);else if(u<.
 else if(u<.87){walk(m,H*.86,z*.85);photos((u-.70)/.17)}else{walk(m,y,z);fire(k)}
 const edge=Math.min(...[0,.21,.36,.50,.70,.87].map(e=>Math.abs(u-e)*dur));
 if(edge<1.2){g.globalAlpha=1-edge/1.2;g.fillStyle='#0a1130';g.fillRect(0,0,W,H);g.globalAlpha=1}
-let line='';for(const [a,x] of lines)if(u>=a)line=x;if(shown!==line){shown=line;cap.style.opacity=0;clearTimeout(swap);swap=setTimeout(()=>{cap.textContent=line;cap.style.opacity=1},700)}
-again.style.display=u>=1?'block':'none';
+words(u,now);const d=u>=1?'block':'none';if(again.style.display!==d)again.style.display=d;
 raf=requestAnimationFrame(frame)}
 function start(){cancelAnimationFrame(raf);film.classList.add('on');document.body.style.overflow='hidden';size();sp=[];again.style.display='none';
-au.loop=false;au.currentTime=0;clock=null;shown=null;clearTimeout(swap);cap.textContent='';pics.forEach(m=>m.decode&&m.decode().catch(()=>{}));au.play().catch(()=>{});t0=last=performance.now();raf=requestAnimationFrame(frame)}
+au.loop=false;au.currentTime=0;clock=null;cur=old=-1;pics.forEach(m=>m.decode&&m.decode().catch(()=>{}));au.play().catch(()=>{});prepare();t0=last=performance.now();raf=requestAnimationFrame(frame)}
 function stop(){cancelAnimationFrame(raf);film.classList.remove('on');document.body.style.overflow='';au.loop=true;if(au.ended){au.currentTime=0;au.play().catch(()=>{})}}
 const boom=document.getElementById('boom');boom.onclick=()=>{boom.disabled=true;au.play().catch(()=>{});show();
 setTimeout(()=>{boom.disabled=false;start()},7500)};again.onclick=start;document.getElementById('close').onclick=stop;})();
