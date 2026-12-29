@@ -171,6 +171,14 @@ main{display:none}main.on{display:block}
 <button id="boom">Nyalakan kembang api ✨</button>
 <p style="margin-top:48px;font-style:italic">Some moments end, but the memories stay.</p>
 </section>
+<style>#card{width:100%;max-width:320px;margin:0 auto 20px;border-radius:12px;display:block;box-shadow:0 10px 30px #0008;-webkit-touch-callout:default}
+#save{display:inline-block;align-self:center;background:var(--warm);color:var(--bg);font-weight:600;text-decoration:none;border-radius:99px;padding:13px 28px}</style>
+<section id="kenang">
+<h2>Buat kamu simpan</h2>
+<img id="card" alt="Kartu kenangan A Year of Us">
+<a id="save" download="A-Year-of-Us.jpg">Simpan foto ♡</a>
+<p style="color:var(--mute);margin-top:12px;font-size:.9rem">Kalau gak kesimpan, tekan lama fotonya.</p>
+</section>
 </main>
 
 <script>
@@ -343,6 +351,25 @@ au.loop=false;au.currentTime=0;au.play().catch(()=>{});t0=last=performance.now()
 function stop(){cancelAnimationFrame(raf);film.classList.remove('on');document.body.style.overflow='';au.loop=true;if(au.ended){au.currentTime=0;au.play().catch(()=>{})}}
 const boom=document.getElementById('boom');boom.onclick=()=>{boom.disabled=true;au.play().catch(()=>{});show();
 setTimeout(()=>{boom.disabled=false;start()},7500)};again.onclick=start;document.getElementById('close').onclick=stop;})();
+</script>
+<script>
+(()=>{const load=n=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=`foto${n}.jpg`});
+Promise.all([1,3,4].map(load)).then(async pics=>{try{await document.fonts.load('italic 90px "Cormorant Garamond"')}catch(e){}
+const c=document.createElement('canvas'),g=c.getContext('2d');c.width=1080;c.height=1920;
+const bg=g.createLinearGradient(0,0,0,1920);bg.addColorStop(0,'#0a1130');bg.addColorStop(1,'#3b2a66');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
+for(let i=0;i<150;i++){g.fillStyle=`rgba(255,255,255,${.25+i%5*.12})`;g.beginPath();g.arc(i*397.3%1080,i*211.7%1920,1+i%3,0,7);g.fill()}
+const text=(t,y,font,col)=>{g.font=font;g.fillStyle=col;g.textAlign='center';g.fillText(t,540,y)};
+text('A Year of Us',170,'italic 500 110px "Cormorant Garamond",serif','#f5c97b');
+text('Ayy & Byy · 2026',240,'40px "Nunito Sans",sans-serif','#9dabd6');
+pics.forEach((m,i)=>{if(!m)return;g.save();g.translate(540,510+i*420);g.rotate((i%2?1:-1)*.035);g.fillStyle='#eef2ff';g.fillRect(-424,-195,848,390);g.drawImage(m,-408,-179,816,367);g.restore()});
+text('Selamat tahun baru, ayy ♡',1695,'italic 500 76px "Cormorant Garamond",serif','#fff');
+text('Makasih udah jadi bagian ceritaku.',1765,'40px "Nunito Sans",sans-serif','#e8eefc');
+text('— dari byy',1845,'italic 500 52px "Cormorant Garamond",serif','#f5c97b');
+const url=c.toDataURL('image/jpeg',.9);document.getElementById('card').src=url;document.getElementById('save').href=url});
+const end=document.createElement('button');end.id='keep';end.textContent='Simpan kenangan ♡';end.style.cssText='left:50%;translate:-50% 0;bottom:14%;display:none';
+document.getElementById('film').append(end);const again=document.getElementById('again');
+new MutationObserver(()=>end.style.display=again.style.display).observe(again,{attributes:true,attributeFilter:['style']});
+end.onclick=()=>{document.getElementById('close').click();document.getElementById('kenang').scrollIntoView({behavior:'smooth'})}})();
 </script>
 </body>
 </html>
