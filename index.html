@@ -130,6 +130,19 @@ main{display:none}main.on{display:block}
 </section>
 
 <style>
+#field{position:relative;height:440px;border:1px solid #3a4a85;border-radius:18px;background:rgba(20,29,71,.75);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#field .h{position:absolute;top:0;width:58px;height:58px;display:grid;place-items:center;font-size:2.2rem;cursor:pointer;animation:fall linear forwards}
+@keyframes fall{from{transform:translateY(-60px)}to{transform:translateY(450px)}}
+#score{font-size:1.2rem;color:var(--warm);margin-bottom:6px}#msg{min-height:3.4em;margin-top:14px;font:italic 500 1.35rem/1.35 'Cormorant Garamond',serif}
+</style>
+<section id="game">
+<h2>Tangkap hati aku</h2>
+<p id="score">♥ 0</p>
+<div id="field"></div>
+<p id="msg" aria-live="polite">Tap hatinya, ayy. Santai aja.</p>
+</section>
+
+<style>
 .letter{background:#f6f1e4;color:#23294a;text-align:left;padding:30px 24px;border-radius:8px;font:500 1.25rem/1.6 'Cormorant Garamond',serif}
 .letter p{margin-bottom:14px}.letter p:last-child{margin:0;text-align:right}
 </style>
@@ -270,6 +283,16 @@ setTimeout(function type(){t.textContent=full.slice(0,++n);if(n<full.length)setT
 <script>
 document.querySelectorAll('.gal figure div').forEach((box,i)=>{const img=new Image();img.alt=box.nextElementSibling.textContent;
 img.onload=()=>box.replaceChildren(img);img.src=`foto${i+1}.jpg`});
+</script>
+<script>
+{const field=document.getElementById('field'),msg=document.getElementById('msg'),score=document.getElementById('score');
+const notes={3:'Nah, jago juga kamu.',8:'Ini baru partner mabar aku.',14:'Inget gak, waktu kita telponan? Aku suka banget.',20:'Di menara itu, aku seneng ternyata kamu juga suka.',28:'Makasih udah ada di hari-hari aku.',36:'Di 2027, main bareng aku lagi ya.',45:'Oke, semua hati aku udah kamu tangkep ♡'};
+let n=0,on=false;
+new IntersectionObserver(e=>on=e[0].isIntersecting,{threshold:.3}).observe(field);
+setInterval(()=>{if(!on||document.hidden)return;const h=document.createElement('span');h.className='h';h.textContent=['♥','💗','💖','💙'][Math.random()*4|0];
+h.style.left=Math.random()*(field.clientWidth-58)+'px';h.style.color='#ff8fab';h.style.animationDuration=3.5+Math.random()*2+'s';
+h.onpointerdown=()=>{h.remove();score.textContent='♥ '+(++n);if(notes[n])msg.textContent=notes[n]};
+h.onanimationend=()=>h.remove();field.append(h)},750)}
 </script>
 </body>
 </html>
