@@ -130,19 +130,6 @@ main{display:none}main.on{display:block}
 </section>
 
 <style>
-#field{position:relative;height:440px;border:1px solid #3a4a85;border-radius:18px;background:rgba(20,29,71,.75);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#field .h{position:absolute;top:0;width:58px;height:58px;display:grid;place-items:center;font-size:2.2rem;cursor:pointer;animation:fall linear forwards}
-@keyframes fall{from{transform:translateY(-60px)}to{transform:translateY(450px)}}
-#score{font-size:1.2rem;color:var(--warm);margin-bottom:6px}#msg{min-height:3.4em;margin-top:14px;font:italic 500 1.35rem/1.35 'Cormorant Garamond',serif}
-</style>
-<section id="game">
-<h2>Tangkap hati aku</h2>
-<p id="score">♥ 0</p>
-<div id="field"></div>
-<p id="msg" aria-live="polite">Tap hatinya, ayy. Santai aja.</p>
-</section>
-
-<style>
 .letter{background:#f6f1e4;color:#23294a;text-align:left;padding:30px 24px;border-radius:8px;font:500 1.25rem/1.6 'Cormorant Garamond',serif}
 .letter p{margin-bottom:14px}.letter p:last-child{margin:0;text-align:right}
 </style>
@@ -181,7 +168,7 @@ main{display:none}main.on{display:block}
 <h2 id="nyt">Menuju 2027</h2>
 <div id="count"></div>
 <p style="margin-bottom:28px">Tahunnya ganti, aku maunya tetap sama kamu.</p>
-<button id="boom">Nyalakan kembang api</button>
+<button id="boom">Nyalakan kembang api ✨</button>
 <p style="margin-top:48px;font-style:italic">Some moments end, but the memories stay.</p>
 </section>
 </main>
@@ -284,15 +271,77 @@ setTimeout(function type(){t.textContent=full.slice(0,++n);if(n<full.length)setT
 document.querySelectorAll('.gal figure div').forEach((box,i)=>{const img=new Image();img.alt=box.nextElementSibling.textContent;
 img.onload=()=>box.replaceChildren(img);img.src=`foto${i+1}.jpg`});
 </script>
+<style>
+#film{position:fixed;inset:0;z-index:30;display:none;background:#0a1130}
+#film.on{display:block}#film canvas{width:100%;height:100%;display:block}
+#cap{position:absolute;left:24px;right:24px;top:11%;text-align:center;font:italic 500 1.7rem/1.35 'Cormorant Garamond',serif;text-shadow:0 2px 10px #000;transition:opacity .8s}
+#film button{position:absolute;padding:9px 16px;font-size:.85rem}
+#close{right:12px;top:12px;opacity:.75}#again{left:50%;translate:-50% 0;bottom:6%;display:none}
+</style>
+<div id="film"><canvas></canvas><div id="cap" aria-live="polite"></div><button id="close">✕ Tutup</button><button id="again">↻ Putar lagi</button></div>
 <script>
-{const field=document.getElementById('field'),msg=document.getElementById('msg'),score=document.getElementById('score');
-const notes={3:'Nah, jago juga kamu.',8:'Ini baru partner mabar aku.',14:'Inget gak, waktu kita telponan? Aku suka banget.',20:'Di menara itu, aku seneng ternyata kamu juga suka.',28:'Makasih udah ada di hari-hari aku.',36:'Di 2027, main bareng aku lagi ya.',45:'Oke, semua hati aku udah kamu tangkep ♡'};
-let n=0,on=false;
-new IntersectionObserver(e=>on=e[0].isIntersecting,{threshold:.3}).observe(field);
-setInterval(()=>{if(!on||document.hidden)return;const h=document.createElement('span');h.className='h';h.textContent=['♥','💗','💖','💙'][Math.random()*4|0];
-h.style.left=Math.random()*(field.clientWidth-58)+'px';h.style.color='#ff8fab';h.style.animationDuration=3.5+Math.random()*2+'s';
-h.onpointerdown=()=>{h.remove();score.textContent='♥ '+(++n);if(notes[n])msg.textContent=notes[n]};
-h.onanimationend=()=>h.remove();field.append(h)},750)}
+(()=>{const film=document.getElementById('film'),cv=film.querySelector('canvas'),g=cv.getContext('2d'),cap=document.getElementById('cap'),again=document.getElementById('again'),au=document.getElementById('song');
+let W,H,raf,t0,sp=[],last=0,prev=0;
+const R=Math.random,pics=[1,2,3,4,5].map(i=>{const m=new Image();m.src=`foto${i}.jpg`;return m});
+const lines=[[0,'Ayy, jalan bentar sama aku, yuk.'],[.07,'Semuanya mulai sekitar bulan Mei.'],[.14,'Pelan-pelan, kita jadi deket.'],
+[.21,'Terus ada telpon-telponan itu.'],[.28,'Jauh pun, suara kamu bikin terasa deket.'],
+[.36,'Kita juga mabar bareng.'],[.42,'Menang kalah gak penting, yang penting sama kamu.'],
+[.50,'Sampai kita duduk berduaan di menara.'],[.57,'Kita buka isi hati masing-masing.'],[.62,'Ternyata kita saling suka ♡'],
+[.70,'Banyak momen yang aku simpen.'],[.78,'Dan aku masih mau nambah lagi.'],
+[.87,'Selamat tahun baru, ayy ♡'],[.94,'Di 2027, jalan bareng aku terus ya.']];
+function size(){const d=Math.min(devicePixelRatio||1,2);W=film.clientWidth;H=film.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',()=>{if(film.classList.contains('on'))size()});
+function disc(a,b,r,c){g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+function seg(a,b,c,d,w,col){g.strokeStyle=col||'#05081a';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+function heart(a,b,z,c){g.save();g.translate(a,b);g.scale(z,z);g.fillStyle=c||'#ff6f91';g.beginPath();g.moveTo(0,10);g.bezierCurveTo(-22,-6,-10,-22,0,-9);g.bezierCurveTo(10,-22,22,-6,0,10);g.fill();g.restore()}
+// x,y = titik kaki; girl = rambut panjang dan rok; ph = fase langkah; sit = duduk
+function person(x,y,z,girl,ph,sit){g.save();g.translate(x,y);g.scale(z,z);const k='#05081a',hip=sit?-14:-62,sw=Math.sin(ph)*18;
+if(sit){seg(0,hip,20,-12,13);seg(20,-12,22,16,11)}else{seg(0,hip,sw,0,13);seg(0,hip,-sw,0,13)}
+seg(0,hip,0,hip-48,girl?20:25);
+if(girl){g.fillStyle=k;g.beginPath();g.moveTo(-9,hip-24);g.lineTo(9,hip-24);g.lineTo(20,hip+14);g.lineTo(-20,hip+14);g.fill();
+g.beginPath();g.moveTo(-15,hip-72);g.quadraticCurveTo(-24,hip-40,-20,hip-20);g.lineTo(4,hip-36);g.lineTo(12,hip-72);g.fill()}
+disc(0,hip-68,15,k);if(girl){seg(-9,hip-80,-15,hip-93,7);seg(7,hip-81,14,hip-92,7)}g.restore()}
+function sky(t,dawn){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a1130');gr.addColorStop(.62,dawn?'#5b3a7a':'#2b3a7c');gr.addColorStop(.8,dawn?'#d9788a':'#5b5fa8');g.fillStyle=gr;g.fillRect(0,0,W,H);
+for(let i=0;i<90;i++){g.globalAlpha=.25+.6*Math.abs(Math.sin(t+i));disc(i*137.5%W,i*71.3%(H*.6),i%3*.5+.6,'#fff')}g.globalAlpha=1;
+disc(W*.78,H*.3,34,'#f5c97b')}
+function skyline(off,base){g.fillStyle='#141b45';for(let i=-1;i<W/46+2;i++){const n=i+Math.floor(off/46),x=i*46-off%46,h=40+Math.abs(Math.sin(n*12.9))*110;g.fillRect(x,base-h,42,h);
+g.fillStyle='#f5c97b';for(let j=10;j<h-8;j+=18)if((n+j)%3==0)g.fillRect(x+10,base-h+j,5,7);g.fillStyle='#141b45'}}
+function ground(y){g.fillStyle='#070b20';g.fillRect(0,y,W,H-y)}
+function walk(t,y,z,p){skyline(t*18,y);ground(y);for(let i=0;i<W/150+2;i++){const x=W+60-(t*55+i*150)%(W+120);seg(x,y,x,y-120*z,4,'#05081a');disc(x,y-120*z,16,'rgba(255,200,120,.25)');disc(x,y-120*z,6,'#ffd89a')}
+const a=W/2-34*z,b=W/2+34*z;person(a,y,z,false,t*4);person(b,y,z*.93,true,t*4+1);seg(a+6*z,y-75*z,b-6*z,y-72*z,6*z);
+for(let i=0;i<4;i++){const u=(t*.25+i/4)%1;g.globalAlpha=1-u;heart(W/2+Math.sin(u*9+i)*18,y-170*z-u*120,.5+u*.5)}g.globalAlpha=1}
+function call(t,y,z){skyline(0,y);ground(y);const a=W*.2,b=W*.8;person(a,y,z,false,0);person(b,y,z*.93,true,0);
+seg(a,y-95*z,a+10*z,y-128*z,7*z);seg(b,y-90*z,b-10*z,y-120*z,7*z);
+for(let i=0;i<7;i++){const u=(t*.22+i/7)%1,d=i%2?u:1-u;heart(a+(b-a)*d,y-135*z-Math.sin(d*3.14)*70,.55,i%2?'#8fd3ff':'#ff8fab')}}
+function play(t,y,z){skyline(0,y);ground(y);for(const [x,girl] of [[W/2-48*z,false],[W/2+48*z,true]]){const d=girl?-1:1,b=Math.sin(t*3+(girl?2:0))*2;
+g.save();g.translate(x,y-14+b);g.scale(d,1);person(0,0,z,girl,0,true);seg(0,-52*z,24*z,-44*z,7*z);disc(31*z,-45*z,22*z,'rgba(143,211,255,.25)');g.fillStyle='#8fd3ff';g.fillRect(24*z,-55*z,12*z,20*z);g.restore()}
+for(let i=0;i<5;i++){const u=(t*.3+i/5)%1;g.globalAlpha=1-u;g.fillStyle='#fff';g.font='20px serif';g.fillText(['★','♪','♥','✦','♫'][i],W*.25+i*W*.12,y-130*z-u*140)}g.globalAlpha=1}
+function tower(t,y,z,love){skyline(0,H*.88);ground(H*.88);const top=H*.58,c=W/2,col='#05081a';
+seg(c-62*z,top,c-105*z,H*.88,8,col);seg(c+62*z,top,c+105*z,H*.88,8,col);for(let i=0;i<3;i++){const a=top+i*(H*.3/3),b=a+H*.1,w=62+i*14,v=w+14;seg(c-w*z,a,c+v*z,b,4,col);seg(c+w*z,a,c-v*z,b,4,col)}
+g.fillStyle=col;g.fillRect(c-90*z,top,180*z,12);seg(c-88*z,top-30*z,c+88*z,top-30*z,3,col);seg(c-88*z,top,c-88*z,top-30*z,4,col);seg(c+88*z,top,c+88*z,top-30*z,4,col);
+const near=38-love*16;person(c-near*z,top,z*.8,false,0);person(c+near*z,top,z*.75,true,0);
+if(love>.3){const b=1+Math.sin(t*5)*.1;heart(c,top-150*z,2.2*z*b*Math.min(1,(love-.3)*3))}}
+function photos(u){const i=Math.min(4,Math.floor(u*5)),f=u*5-i,m=pics[i];if(!m.complete||!m.naturalWidth)return;
+const w=Math.min(W*.82,460),h=w*m.naturalHeight/m.naturalWidth;g.save();g.globalAlpha=Math.min(1,f*5,(1-f)*5+.05);g.translate(W/2,H*.38);g.rotate((i%2?1:-1)*.04);
+g.fillStyle='#eef2ff';g.fillRect(-w/2-8,-h/2-8,w+16,h+30);g.drawImage(m,-w/2,-h/2,w,h);g.restore()}
+function fire(k){if(R()<.07*k){const a=W*(.1+R()*.8),b=H*(.14+R()*.34),c=['#f5c97b','#ff8fab','#8fd3ff','#c7a6ff','#a8f0c6'][R()*5|0];
+for(let i=0;i<64;i++){const q=i/64*6.283,v=i%3?3+R()*2:1+R();sp.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,l:1,c})}}
+sp=sp.filter(q=>q.l>0);for(const q of sp){const a=q.x,b=q.y;q.x+=q.vx*k;q.y+=q.vy*k;q.vx*=.97;q.vy=q.vy*.97+.04*k;q.l-=.012*k;g.globalAlpha=Math.max(0,q.l);seg(a-q.vx,b-q.vy,q.x,q.y,2.5,q.c)}g.globalAlpha=1}
+function frame(now){const k=Math.min((now-last)/16.7||1,3);last=now;
+const dur=au.duration||202.8;let t=au.error||(au.paused&&!au.ended)?(now-t0)/1000:au.currentTime;if(au.ended)t=dur;
+const u=Math.min(t/dur,1),y=H*.76,z=Math.max(.6,Math.min(W/390,H/700,1.3));prev=t;
+sky(now/1000,u>.87);
+if(u<.21)walk(t,y,z);else if(u<.36)call(t,y,z);else if(u<.50)play(t,y,z);else if(u<.70)tower(t,y,z,Math.max(0,Math.min(1,(u-.56)/.08)));
+else if(u<.87){walk(t,H*.86,z*.85);photos((u-.70)/.17)}else{walk(t,y,z);fire(k)}
+const edge=Math.min(...[0,.21,.36,.50,.70,.87].map(e=>Math.abs(u-e)*dur));
+if(edge<1.2){g.globalAlpha=1-edge/1.2;g.fillStyle='#0a1130';g.fillRect(0,0,W,H);g.globalAlpha=1}
+let line='';for(const [a,x] of lines)if(u>=a)line=x;if(cap.textContent!==line)cap.textContent=line;
+again.style.display=u>=1?'block':'none';
+raf=requestAnimationFrame(frame)}
+function start(){cancelAnimationFrame(raf);film.classList.add('on');document.body.style.overflow='hidden';size();sp=[];again.style.display='none';
+au.loop=false;au.currentTime=0;au.play().catch(()=>{});t0=last=performance.now();raf=requestAnimationFrame(frame)}
+function stop(){cancelAnimationFrame(raf);film.classList.remove('on');document.body.style.overflow='';au.loop=true;if(au.ended){au.currentTime=0;au.play().catch(()=>{})}}
+document.getElementById('boom').onclick=start;again.onclick=start;document.getElementById('close').onclick=stop;})();
 </script>
 </body>
 </html>
