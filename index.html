@@ -113,18 +113,19 @@ main{display:none}main.on{display:block}
 </section>
 
 <style>
-.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gal{display:grid;grid-template-columns:1fr;gap:20px}
 .gal figure{background:var(--ink);color:var(--bg);padding:8px 8px 12px;border-radius:4px;font-size:.9rem}
 .gal figure:nth-child(odd){transform:rotate(-2deg)}.gal figure:nth-child(even){transform:rotate(2deg)}
-.gal div{aspect-ratio:3/4;background:var(--card);color:var(--mute);display:grid;place-items:center;margin-bottom:8px}
+.gal div{aspect-ratio:20/9;background:var(--card);color:var(--mute);display:grid;place-items:center;margin-bottom:8px}
 </style>
 <section id="memories">
 <h2>Kenangan kita</h2>
 <div class="gal">
-<figure><div>Foto menyusul</div><figcaption>Telponan kita</figcaption></figure>
-<figure><div>Foto menyusul</div><figcaption>Mabar</figcaption></figure>
-<figure><div>Foto menyusul</div><figcaption>Di menara</figcaption></figure>
-<figure><div>Foto menyusul</div><figcaption>Ayy &amp; Byy</figcaption></figure>
+<figure><div>Foto menyusul</div><figcaption>Jalan berdua, sama kamu · 17 Okt</figcaption></figure>
+<figure><div>Foto menyusul</div><figcaption>Cantiknya ayy · 22 Okt</figcaption></figure>
+<figure><div>Foto menyusul</div><figcaption>Pose dulu depan mobil · 7 Nov</figcaption></figure>
+<figure><div>Foto menyusul</div><figcaption>Mobil pink, gaya maksimal · 12 Nov</figcaption></figure>
+<figure><div>Foto menyusul</div><figcaption>Sok cool berdua · 17 Nov</figcaption></figure>
 </div>
 </section>
 
@@ -264,6 +265,11 @@ document.body.append(p);setTimeout(()=>p.remove(),950)}});
 const t=document.querySelector('#open p'),txt=['Ayy, ada sesuatu buat kamu.','Bukanya pelan-pelan, ya.'];
 t.style.minHeight=t.offsetHeight+'px';t.textContent='';let n=0;const full=txt.join('\n');t.style.whiteSpace='pre-line';
 setTimeout(function type(){t.textContent=full.slice(0,++n);if(n<full.length)setTimeout(type,55)},1100)}
+</script>
+<style>.gal div{overflow:hidden}.gal div img{width:100%;height:100%;object-fit:cover}</style>
+<script>
+document.querySelectorAll('.gal figure div').forEach((box,i)=>{const img=new Image();img.alt=box.nextElementSibling.textContent;
+img.onload=()=>box.replaceChildren(img);img.src=`foto${i+1}.jpg`});
 </script>
 </body>
 </html>
