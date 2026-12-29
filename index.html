@@ -46,7 +46,7 @@ main{display:none}main.on{display:block}
 .tl .peak{animation:shine 3s ease-in-out infinite}
 @keyframes shine{50%{box-shadow:0 0 28px rgba(245,201,123,.45)}}
 </style>
-<style>#mus{position:fixed;right:14px;bottom:14px;z-index:9;display:none;padding:10px 16px;font-size:.9rem}</style>
+<style>#mus{box-shadow:0 2px 12px #000a;position:fixed;right:14px;bottom:14px;z-index:9;display:none;padding:10px 16px;font-size:.9rem}</style>
 <audio id="song" src="Di Tahun yang Baru.mp3" loop preload="auto"></audio>
 <button id="mus"></button>
 <main id="story">
@@ -177,10 +177,26 @@ const c=document.getElementById('sky'),x=c.getContext('2d');let W,H,stars=[],spa
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=Math.random;
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
-stars=Array.from({length:170},()=>{const z=R();return{x:R()*W,y:R()*H,r:.3+z*1.5,v:.03+z*.22,p:R()*6}})}
-size();addEventListener('resize',size);
+stars=Array.from({length:170},()=>{const z=R();return{x:R()*W,y:R()*H,r:.3+z*1.5,v:.03+z*.22,p:R()*6}});scene()}
+let city=[],lamps=[];
+function scene(){city=[];const top=Math.min(H*.2,170);
+for(let a=0;a<W;){const w=28+R()*34,h=top*(.35+R()*.65),win=[];
+for(let i=6;i<w-8;i+=10)for(let j=8;j<h-6;j+=13)if(R()<.45)win.push([i,j,R()*6]);
+city.push({x:a,w,h,win});a+=w+1}
+lamps=Array.from({length:7},()=>({x:R()*W,y:R()*H,v:.2+R()*.35,p:R()*6,s:.6+R()*.6}))}
+function lanterns(t,k){for(const l of lamps){if(!calm){l.y-=l.v*k;if(l.y<-30){l.y=H;l.x=R()*W}}
+const a=l.x+Math.sin(t/1400+l.p)*14,z=l.s;x.globalAlpha=.75;glow(a,l.y,30*z,'rgba(255,170,80,.45)');
+x.fillStyle='#ffc477';x.beginPath();x.moveTo(a-7*z,l.y-9*z);x.quadraticCurveTo(a,l.y-14*z,a+7*z,l.y-9*z);x.lineTo(a+5*z,l.y+8*z);x.lineTo(a-5*z,l.y+8*z);x.fill()}}
+function town(t){x.globalCompositeOperation='source-over';
+for(const b of city){x.globalAlpha=1;x.fillStyle='#060a1f';x.fillRect(b.x,H-b.h,b.w,b.h);x.fillStyle='#f5c97b';
+for(const [i,j,p] of b.win){x.globalAlpha=calm?.6:(Math.sin(t/1700+p*3)>-.7?.75:.15);x.fillRect(b.x+i,H-b.h+j,4,6)}}}
+function bulbs(t){const cols=['#f5c97b','#ff8fab','#8fd3ff','#a8f0c6'],n=Math.ceil(W/130),seg=W/n;let c=0;
+for(let s=0;s<n;s++){const a=s*seg;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.strokeStyle='#3a4a85';x.lineWidth=1.5;x.beginPath();x.moveTo(a,4);x.quadraticCurveTo(a+seg/2,44,a+seg,4);x.stroke();
+for(let i=1;i<5;i++){const u=i/5,px=a+seg*u,py=4+80*u*(1-u)+6,col=cols[c++%4];
+x.globalAlpha=calm?.9:.45+.55*Math.abs(Math.sin(t/500+c));glow(px,py,13,col+'88');x.fillStyle=col;x.beginPath();x.arc(px,py,3.5,0,7);x.fill()}}}
 function glow(a,b,r,col){const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2)}
 function line(a,b,d,e,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()}
+size();addEventListener('resize',size);
 function draw(t){const k=Math.min((t-last)/16.7||1,3);last=t;const m=calm?0:t;
 x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,W,H);x.lineCap='round';
 glow(W*(.25+.2*Math.sin(m/9000)),H*(.25+.08*Math.cos(m/7000)),W*.9,'rgba(78,92,200,.28)');
@@ -196,6 +212,7 @@ rockets=rockets.filter(r=>{r.y-=r.v*k;r.v-=.12*k;x.globalAlpha=1;line(r.x,r.y,r.
 sparks=sparks.filter(q=>q.l>0);
 for(const q of sparks){const px=q.x,py=q.y;q.x+=q.vx*k;q.y+=q.vy*k;q.vx*=.975**k;q.vy=q.vy*.975**k+.045*k;q.l-=q.f*k;
 x.globalAlpha=Math.max(q.l,0)*(q.l<.4&&R()<.35?.2:1);line(px-q.vx*2,py-q.vy*2,q.x,q.y,q.c,2)}
+lanterns(t,k);x.globalCompositeOperation='source-over';town(t);bulbs(t);
 requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 const colors=['#f5c97b','#ff8fab','#8fd3ff','#c7a6ff','#a8f0c6','#fff'];
@@ -227,6 +244,26 @@ song.onplay=song.onpause=label;
 const play=()=>song.play().catch(label);
 mus.onclick=()=>song.paused?play():song.pause();
 document.getElementById('go').addEventListener('click',()=>{mus.style.display='block';label();play()});
+</script>
+<style>
+h1,main h2{background:linear-gradient(100deg,#f5c97b 30%,#fff 45%,#ffb3c4 55%,#f5c97b 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;padding-bottom:.1em}
+#open h1{animation:rise 1.2s .3s ease both,shimmer 4s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+main h2::after{content:"✦  ♡  ✦";display:block;font-size:1rem;letter-spacing:.3em;color:#f5c97b;-webkit-text-fill-color:#f5c97b;margin-top:6px}
+.pop{position:fixed;pointer-events:none;z-index:20;animation:pop .9s ease-out forwards}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.3) rotate(var(--r));opacity:0}}
+button:not(#env){transition:scale .15s}button:not(#env):active{scale:.92}
+.gal figure:active,.tl article:active{scale:1.04}.gal figure,.tl article{-webkit-tap-highlight-color:transparent}
+</style>
+<script>
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+addEventListener('click',e=>{if(!e.clientX&&!e.clientY)return;
+for(let i=0;i<9;i++){const p=document.createElement('span'),a=i/9*6.283,d=40+Math.random()*45;p.className='pop';p.textContent=['♥','✦','♡','✨'][i%4];
+p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${['#ff8fab','#f5c97b','#8fd3ff'][i%3]};font-size:${14+Math.random()*12}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*80-40}deg`;
+document.body.append(p);setTimeout(()=>p.remove(),950)}});
+const t=document.querySelector('#open p'),txt=['Ayy, ada sesuatu buat kamu.','Bukanya pelan-pelan, ya.'];
+t.style.minHeight=t.offsetHeight+'px';t.textContent='';let n=0;const full=txt.join('\n');t.style.whiteSpace='pre-line';
+setTimeout(function type(){t.textContent=full.slice(0,++n);if(n<full.length)setTimeout(type,55)},1100)}
 </script>
 </body>
 </html>
